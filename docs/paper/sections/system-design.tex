@@ -38,26 +38,26 @@ Metrics logger & Writes timing data to CSV \\
 
 The scheduling layer is our research extension and will be built in the next phase of the project, so this section describes its design. When a line ends with \texttt{\&}, the job goes to the scheduler instead of being forked right away. Figures~\ref{fig:submit}, \ref{fig:complete}, and \ref{fig:aimd} show the three main paths through this layer.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/seq-submit.png}
+\includegraphics[width=\textwidth]{figures/seq-submit.png}
 \caption{Submitting a background job.}
 \label{fig:submit}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/seq-complete.png}
+\includegraphics[width=\textwidth]{figures/seq-complete.png}
 \caption{Job completion and dispatch of the next queued job.}
 \label{fig:complete}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/seq-aimd.png}
+\includegraphics[width=\textwidth]{figures/seq-aimd.png}
 \caption{Adaptive concurrency control with AIMD.}
 \label{fig:aimd}
-\end{figure}
+\end{figure*}
 
 \textbf{Submitting a job.} The scheduler checks how many background jobs are running. If fewer than $N$ are running, it starts the job at once. Otherwise it pushes the job into a policy queue. The queue is a min-heap, and only its sort key changes by policy: arrival time for FIFO, predicted runtime for SJF, and nice value with aging for Priority. The SJF prediction comes from a history table that keeps an exponential moving average of each command's past runtimes. Each background job runs in its own process group, so signals such as Ctrl+C only reach the foreground job~\cite{stevens2013apue,kerrisk2010tlpi}.
 
