@@ -1,0 +1,74 @@
+\section{System Design}
+
+SchedLab has two layers. The base shell reads, parses, and runs commands, like a standard UNIX shell. The scheduling layer sits on top and decides when background jobs start. Table~\ref{tab:components} lists the main components. Terms such as \emph{pipeline}, \emph{built-in command}, and \emph{concurrency limit} follow the definitions in our project glossary.
+
+\begin{table}[t]
+\caption{Main components of SchedLab}
+\label{tab:components}
+\centering
+\begin{tabular}{p{0.32\columnwidth} p{0.58\columnwidth}}
+\hline
+\textbf{Component} & \textbf{Responsibility} \\
+\hline
+REPL & Reads input in interactive or batch mode \\
+Parser & Builds a pipeline from one input line \\
+Executor & Runs pipelines with fork, pipe, dup2, and exec \\
+Built-ins & Runs cd, pwd, exit, and scheduler settings \\
+Scheduler & Enforces the limit $N$ and dispatches jobs \\
+Policy queue & Min-heap ordered by the active policy \\
+History table & EMA of past runtimes, used by SJF \\
+SIGCHLD handler & Reaps children and notifies the main loop \\
+Adaptive controller & AIMD loop that adjusts $N$ \\
+Metrics logger & Writes timing data to CSV \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Base Shell}
+
+\textbf{REPL and batch mode.} The main loop reads one line at a time with \texttt{getline}. When standard input is a terminal, it prints a prompt. When input comes from a pipe or from a batch file given on the command line, it prints nothing, so benchmark scripts can feed in thousands of commands without prompts mixing into the output. The shell also flushes its own output before each fork, so its messages are not reordered with the output of its children.
+
+\textbf{Parser.} The parser turns one line into a pipeline: a list of simple commands, an optional output file, and a background flag. A tokenizer first splits the line into words and operators. Operators such as \texttt{|} and \texttt{>} are recognized even without spaces around them, and text inside single or double quotes stays one word, so a quoted \texttt{|} is not treated as a pipe. The parser then checks the structure and rejects bad input with a clear message, such as an empty command next to a pipe or a \texttt{>} with no file name. Output redirection is only allowed on the last command of a pipeline, which keeps the executor simple and matches how redirection is normally used.
+
+\textbf{Executor.} External commands use the classic fork, exec, and wait pattern~\cite{ritchie1978unix,stevens2013apue}. For a pipeline of $n$ commands, the shell creates $n-1$ pipes and forks one child per command. Each child uses \texttt{dup2} to connect its standard input to the previous pipe and its standard output to the next one. The last child also applies output redirection before calling \texttt{execvp}. A key rule is that the parent closes its copy of every pipe end right after forking. If it kept a write end open, the next command would never see end of file, and the pipeline would hang. After starting all children, the shell waits for each one with \texttt{waitpid}, so no zombie processes are left, and it returns the exit status of the last command. If one command cannot be found, only that child fails, and the rest of the pipeline still runs.
+
+\textbf{Built-in commands.} Commands such as \texttt{cd}, \texttt{pwd}, and \texttt{exit} change the state of the shell itself, so they run inside the shell process instead of in a child. A \texttt{cd} run in a child would only change the child's directory. The scheduling commands \texttt{setconcurrency} and \texttt{setlatency} are also built-ins, because they change settings stored in the shell.
+
+\subsection{Scheduling Layer}
+
+The scheduling layer is our research extension and will be built in the next phase of the project, so this section describes its design. When a line ends with \texttt{\&}, the job goes to the scheduler instead of being forked right away. Figures~\ref{fig:submit}, \ref{fig:complete}, and \ref{fig:aimd} show the three main paths through this layer.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/seq-submit.png}
+\caption{Submitting a background job.}
+\label{fig:submit}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/seq-complete.png}
+\caption{Job completion and dispatch of the next queued job.}
+\label{fig:complete}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/seq-aimd.png}
+\caption{Adaptive concurrency control with AIMD.}
+\label{fig:aimd}
+\end{figure}
+
+\textbf{Submitting a job.} The scheduler checks how many background jobs are running. If fewer than $N$ are running, it starts the job at once. Otherwise it pushes the job into a policy queue. The queue is a min-heap, and only its sort key changes by policy: arrival time for FIFO, predicted runtime for SJF, and nice value with aging for Priority. The SJF prediction comes from a history table that keeps an exponential moving average of each command's past runtimes. Each background job runs in its own process group, so signals such as Ctrl+C only reach the foreground job~\cite{stevens2013apue,kerrisk2010tlpi}.
+
+\textbf{Completing a job.} When a background job exits, the kernel sends SIGCHLD. Our handler does very little: it reaps finished children with \texttt{waitpid} and the \texttt{WNOHANG} flag, saves their status and end time, and sets a flag. All real work, such as updating the history table, logging metrics, and starting the next queued jobs, happens later in the main loop. We chose this design because a signal can arrive at any moment, and most library functions, including \texttt{printf} and \texttt{malloc}, are not async-signal-safe.
+
+\textbf{Adaptive control.} Under the Adaptive policy, the shell times every foreground command and compares the result with a target set by \texttt{setlatency}. If the command was slower than the target, the controller halves $N$, with a floor of 1. Otherwise it adds 1 to $N$. This is the AIMD rule from TCP congestion control~\cite{chiu1989aimd}: back off quickly when there is trouble, and probe slowly for more room. Running jobs are never killed when $N$ drops; new jobs simply wait until enough jobs finish. We also cap $N$ at an upper bound, because a limit higher than the system can usefully run in parallel would let every job start and remove the benefit.
+
+\subsection{Design Decisions}
+
+\textbf{User space instead of the kernel.} SchedLab changes only the shell. It needs no root access or kernel patches, works with any Linux scheduler, and makes it easy to swap policies for experiments. The trade-off is that SchedLab only controls when jobs start. Once jobs are running, the kernel still decides how they share the CPU.
+
+\textbf{Control at start time, not preemption.} A job that has started always runs to completion. SchedLab never pauses or stops running jobs. This keeps the design simple and avoids surprising users, but a long job that starts early can hold a slot for a long time. SJF and Priority reduce this problem by choosing which job gets a free slot.
+
+\textbf{Measurement as part of the design.} The metrics logger is a core component, not an add-on. It records foreground latency, per-job wait time, and turnaround time to CSV files that our benchmark scripts read. A limit that happens to equal the number of CPU cores could make one policy look best by accident, so every experiment also records the core count of the virtual machine.
