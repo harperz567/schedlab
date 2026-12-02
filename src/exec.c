@@ -7,22 +7,9 @@
 #include <sys/wait.h>
 #include "exec.h"
 
-int run_command(command_t *cmd)
+/* Run one command in a child process and wait for it */
+static int run_simple(simple_cmd_t *cmd)
 {
-    /* Stubs: these will be implemented in later sprints */
-    if (cmd->has_pipe) {
-        printf("schedlab: pipes are not supported yet\n");
-        return -1;
-    }
-    if (cmd->has_redirect) {
-        printf("schedlab: redirects are not supported yet\n");
-        return -1;
-    }
-    if (cmd->background) {
-        printf("schedlab: background jobs are not supported yet\n");
-        return -1;
-    }
-
     pid_t pid = fork();
     if (pid < 0) {
         perror("schedlab: fork");
@@ -55,4 +42,22 @@ int run_command(command_t *cmd)
     if (WIFEXITED(status))
         return WEXITSTATUS(status);
     return -1;
+}
+
+int run_pipeline(pipeline_t *pl)
+{
+    /* Stubs: pipes and redirects are added in the next steps */
+    if (pl->ncmds > 1) {
+        printf("schedlab: pipes are not supported yet\n");
+        return -1;
+    }
+    if (pl->outfile != NULL) {
+        printf("schedlab: redirects are not supported yet\n");
+        return -1;
+    }
+    if (pl->background) {
+        printf("schedlab: background jobs are not supported yet\n");
+        return -1;
+    }
+    return run_simple(&pl->cmds[0]);
 }
