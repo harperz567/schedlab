@@ -27,7 +27,11 @@ I'm pretty sure in the process of getting rid of comment garbage the AI also rem
 ## Sprint 3
 
 ### Xueyan Zhang
-To be added!
+This sprint I used Claude again to rewrite the parser, build pipelines, and add a batch mode. I worked in small steps and ran a set of test commands after each one. At the end I merged my teammates' code and ran one test script that covered all five requirements.
+
+The most useful part was understanding pipes. Claude explained that the parent has to close its copy of every pipe end, or the next command never gets EOF and hangs. The test yes | head -3 showed this clearly, since it only returns right away when all the ends are closed. It also suggested putting redirection in its own file, so my teammate and I would not edit the same code.
+
+AI was not perfect. The parser it wrote splits 2> into the word 2 and the symbol >, so redirecting stderr does not work yet. The assignment only needs >, but I only noticed this by reading the code myself. Built-ins inside a pipeline, like cd | wc, also do not work. These are good reminders that I still need to test and read everything.
 
 ### Patrick Araujo
 For Sprint 3, I took the lead on setting up the IEEE LaTeX template, organizing the paper structure, and getting the PDF to compile in Overleaf. I used AI to help me generate the initial boilerplate for the LaTeX files and to speed up the drafting of the Related Work and Methodology sections.
