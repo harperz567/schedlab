@@ -1,0 +1,65 @@
+\section{Preliminary Results}
+\label{sec:prelim-results}
+
+This section reports baseline numbers for the unmodified shell,
+collected with the benchmarking rig described in the previous section.
+These are the control-group numbers; Sprint 4 will compare the
+scheduled (Adaptive, SJF, Priority) shell against this same baseline.
+
+% --- Placeholder figures: swap each \fbox block below for a real
+% \includegraphics once benchmarks/run_all.sh has produced plots.
+% Keep the labels/axis descriptions -- they are what the rubric asks
+% for at this stage ("headings and blank labeled graphs").
+
+\subsection{Command Throughput}
+\begin{figure}[h]
+\centering
+\fbox{\begin{minipage}{0.85\linewidth}
+\centering
+\vspace{3.2cm}
+\textit{[plot pending: benchmarks/trials/throughput\_*.csv]}
+\vspace{3.2cm}
+\end{minipage}}
+\caption{Command throughput (y: commands/second) vs. batch size
+$N \in \{100, 500, 1000\}$ (x: number of commands). Baseline, no
+concurrency limit.}
+\label{fig:throughput}
+\end{figure}
+
+\subsection{Pipeline Throughput}
+\begin{figure}[h]
+\centering
+\fbox{\begin{minipage}{0.85\linewidth}
+\centering
+\vspace{3.2cm}
+\textit{[plot pending: benchmarks/trials/pipeline\_*.csv]}
+\vspace{3.2cm}
+\end{minipage}}
+\caption{Pipeline throughput (y: pipelines/second) vs. pipeline depth
+(x: 1, 2, 4, 8 stages). Shows the per-stage fork/exec/pipe overhead.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Startup Latency}
+\begin{figure}[h]
+\centering
+\fbox{\begin{minipage}{0.85\linewidth}
+\centering
+\vspace{3.2cm}
+\textit{[plot pending: benchmarks/trials/startup\_*.csv]}
+\vspace{3.2cm}
+\end{minipage}}
+\caption{Startup latency (y: wall-clock time, ms) over 20 consecutive
+launches (x: trial number), with mean and standard deviation.}
+\label{fig:startup}
+\end{figure}
+
+\subsection{Interpretation (to complete once real data lands)}
+\textit{[Once \texttt{benchmarks/run\_all.sh} has produced real numbers:
+summarize the shape of each curve -- is command throughput roughly
+constant across batch sizes, or does it degrade? Does each pipeline
+stage add a roughly fixed overhead? Is startup latency stable or
+noisy? These baseline numbers are the ones Sprint 4's Adaptive-policy
+results will be compared against, so note anything here that could
+make that comparison harder, e.g. high variance at a particular batch
+size.]}

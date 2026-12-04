@@ -23,3 +23,20 @@ I already have Spellcast for another class so I used that probably the most sinc
 AI was definitely very helpful and I believe reduced the overall amount of time this assignment took because the ideation and base of a lot of it was straightforward to me but being able to have reliable tools when I hit roadblocks was definitely helpful.
 
 I'm pretty sure in the process of getting rid of comment garbage the AI also removed my actual comments which is unfortunate, but I understand it so I can always add them back.
+
+## Sprint 3
+
+### Xueyan Zhang
+This sprint I used Claude again to rewrite the parser, build pipelines, and add a batch mode. I worked in small steps and ran a set of test commands after each one. At the end I merged my teammates' code and ran one test script that covered all five requirements.
+
+The most useful part was understanding pipes. Claude explained that the parent has to close its copy of every pipe end, or the next command never gets EOF and hangs. The test yes | head -3 showed this clearly, since it only returns right away when all the ends are closed. It also suggested putting redirection in its own file, so my teammate and I would not edit the same code.
+
+AI was not perfect. The parser it wrote splits 2> into the word 2 and the symbol >, so redirecting stderr does not work yet. The assignment only needs >, but I only noticed this by reading the code myself. Built-ins inside a pipeline, like cd | wc, also do not work. These are good reminders that I still need to test and read everything.
+
+### Patrick Araujo
+For Sprint 3, I took the lead on setting up the IEEE LaTeX template, organizing the paper structure, and getting the PDF to compile in Overleaf. I used AI to help me generate the initial boilerplate for the LaTeX files and to speed up the drafting of the Related Work and Methodology sections.
+
+The AI also struggled with my WSL setup, giving me Git and SSH commands that didn't work because of my VM's network, which I had to troubleshoot and fix on my own. Overall, I drove the whole process of putting the paper together; the AI was just a helpful tool to save time on formatting and LaTeX syntax.
+
+### Isobella Gordon
+To be added!
