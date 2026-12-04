@@ -23,3 +23,16 @@ I already have Spellcast for another class so I used that probably the most sinc
 AI was definitely very helpful and I believe reduced the overall amount of time this assignment took because the ideation and base of a lot of it was straightforward to me but being able to have reliable tools when I hit roadblocks was definitely helpful.
 
 I'm pretty sure in the process of getting rid of comment garbage the AI also removed my actual comments which is unfortunate, but I understand it so I can always add them back.
+
+## Sprint 3
+
+### Xueyan Zhang
+To be added!
+
+### Patrick Araujo
+For Sprint 3, I took the lead on setting up the IEEE LaTeX template, organizing the paper structure, and getting the PDF to compile in Overleaf. I used AI to help me generate the initial boilerplate for the LaTeX files and to speed up the drafting of the Related Work and Methodology sections.
+
+The AI also struggled with my WSL setup, giving me Git and SSH commands that didn't work because of my VM's network, which I had to troubleshoot and fix on my own. Overall, I drove the whole process of putting the paper together; the AI was just a helpful tool to save time on formatting and LaTeX syntax.
+
+### Isobella Gordon
+To be added!

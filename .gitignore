@@ -1,3 +1,4 @@
 # Build output
 schedlab
 src/*.o
+*.o

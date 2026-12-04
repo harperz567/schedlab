@@ -1,0 +1,86 @@
+\section{Related Work}
+% Synthesized from docs/bibliography.md (12 sources) plus Chiu and
+% Jain's AIMD paper. Citation keys match the real docs/paper/references.bib.
+% 5 of these keys (evans2024jobcontrol, wooledge2019waitn,
+% dack2022loadavg, alcantu2025simpleshell, xv6scheduler) are NOT yet in
+% references.bib -- merge references-additions.bib before compiling.
+
+Three bodies of work shape SchedLab's design: the classical UNIX shell
+and job-control model it extends, kernel-level scheduling research that
+tries to balance fairness and latency, and adaptive, interference-aware
+control loops that inspire its Adaptive policy.
+
+\subsection{Shells and Job Control}
+The fork/exec/wait model SchedLab builds on dates back to the original
+UNIX shell~\cite{ritchie1978unix}, which also introduced the convention
+that a trailing \texttt{\&} skips the wait and returns the prompt
+immediately -- with no limit on how many such jobs may run at once.
+Stevens and Rago~\cite{stevens2013apue} and
+Kerrisk~\cite{kerrisk2010tlpi} describe the process-group and session
+machinery (controlling terminal, \texttt{tcsetpgrp}, SIGTSTP/SIGTTIN/
+SIGCONT) that a shell must manage so a queued job never steals the
+terminal from the foreground job; a minimalist reference
+implementation~\cite{alcantu2025simpleshell} shows how small the bare
+fork/exec/wait path really is once job control, queuing, and signal
+handling are stripped away. Evans~\cite{evans2024jobcontrol} catalogs
+the job-control commands (\texttt{jobs}, \texttt{fg}, \texttt{bg},
+\texttt{kill \%N}, \texttt{wait}) users already expect across three job
+states -- foreground, background, and stopped. SchedLab adds a fourth
+state, \emph{queued}, and a community thread on bash's
+\texttt{wait~-n}~\cite{wooledge2019waitn} shows that users already
+hand-roll SchedLab's FIFO policy today, one job at a time, inside shell
+scripts; SchedLab's contribution is to move that limit into the shell
+itself and make the admission policy explicit and swappable.
+
+\subsection{Kernel Scheduling for Fairness and Latency}
+The same tension SchedLab targets at the shell level -- keeping
+interactive work responsive while still making progress on long-running
+work -- is a long-standing kernel problem. Lozi et al.\
+\cite{lozi2016wasted} found that production bugs in Linux's CFS
+scheduler left cores idle while runnable threads waited elsewhere,
+sometimes causing many-fold slowdowns, which is a reminder that
+SchedLab cannot assume the kernel spreads its background jobs evenly
+across cores and must measure per-core behavior, not just wall time.
+Corbet's account of EEVDF~\cite{corbet2023eevdf} describes a more
+recent kernel approach: each task gets a virtual deadline, and
+\emph{latency-nice} separates how quickly a task gets scheduled from
+how much CPU time it ultimately receives. The xv6
+scheduler~\cite{xv6scheduler} shows the same idea at its simplest,
+scanning a process table in round-robin order. SchedLab's Policy Queue
+makes the analogous decision -- which job gets a slot next -- in user
+space and at a coarser grain (whole background jobs, not time slices),
+with SJF and Priority as its EEVDF- and nice-like analogues.
+
+\subsection{Adaptive and Interference-Aware Control}
+SchedLab's Adaptive policy is a feedback-control loop, and three
+sources shape its design. Chiu and Jain's analysis of
+additive-increase/multiplicative-decrease congestion
+control~\cite{chiu1989aimd} is the origin of the increase/decrease rule
+the Adaptive policy applies to the concurrency limit $N$ whenever
+foreground latency crosses the \texttt{setlatency} target. Fried et
+al.'s Caladan~\cite{fried2020caladan} demonstrates that \emph{how fast}
+a controller reacts to interference matters as much as what it
+decides: reacting within microseconds rather than every 500\,ms cut
+tail latency from 580\,ms to 52\,$\mu$s in their evaluation. SchedLab's
+loop reacts after every foreground command rather than on a fixed
+timer, in the same spirit. Gregg's
+\texttt{runqlat}~\cite{gregg2016runqlat} gives a direct, histogram-based
+metric for run-queue latency that splits into a slow cluster under CPU
+saturation -- a candidate signal for the Adaptive policy's decrease
+step, and a tool we plan to use during evaluation to show that SchedLab
+shrinks that slow cluster as $N$ drops. Finally, a GNU~make
+mailing-list discussion~\cite{dack2022loadavg} of the \texttt{-l}
+load-limit flag is a cautionary note: a limit set above what the load
+signal can reach lets every job run regardless, so SchedLab's Adaptive
+policy needs an explicit upper bound on $N$ rather than trusting the
+feedback signal alone.
+
+\subsection{Positioning}
+Taken together, this work places SchedLab between two existing layers.
+Below it, the kernel already schedules threads for fairness and
+(increasingly) latency, but has no notion of a shell job, a command
+history, or a per-command latency target. Above it, today's
+workaround -- \texttt{wait~-n} loops and \texttt{make~-l} -- bolts a
+concurrency limit onto individual scripts rather than the shell itself.
+SchedLab's contribution is to make that limit, and the policy that
+governs it, a first-class, swappable part of the shell.
