@@ -1,65 +1,154 @@
 \section{Preliminary Results}
 \label{sec:prelim-results}
 
-This section reports baseline numbers for the unmodified shell,
-collected with the benchmarking rig described in the previous section.
-These are the control-group numbers; Sprint 4 will compare the
-scheduled (Adaptive, SJF, Priority) shell against this same baseline.
+This section reports baseline performance numbers for the unmodified SchedLab
+shell, collected on the 2-core Ubuntu 24.04 course VM (\texttt{Linux 7.0.0-42-generic})
+using the automated benchmarking rig in \texttt{benchmarks/}. These measurements
+serve as our control group; Sprint~4 will compare the scheduled (FIFO, SJF,
+Priority, and Adaptive) shell against this baseline. Table~\ref{tab:baseline-summary}
+summarizes the mean, sample standard deviation, and observed range across all trials.
 
-% --- Placeholder figures: swap each \fbox block below for a real
-% \includegraphics once benchmarks/run_all.sh has produced plots.
-% Keep the labels/axis descriptions -- they are what the rubric asks
-% for at this stage ("headings and blank labeled graphs").
+\begin{table}[h]
+\centering
+\caption{Baseline Performance Summary (Unmodified Shell)}
+\label{tab:baseline-summary}
+\begin{tabular}{lccc}
+\hline
+\textbf{Benchmark / Config} & \textbf{Mean $\pm$ SD} & \textbf{Min--Max} & \textbf{Unit} \\
+\hline
+Throughput ($N=100$)  & $342.81 \pm 65.28$ & 253.15--409.17 & cmd/s \\
+Throughput ($N=500$)  & $387.11 \pm 25.95$ & 356.04--417.35 & cmd/s \\
+Throughput ($N=1000$) & $405.97 \pm 13.76$ & 389.86--426.02 & cmd/s \\
+\hline
+Pipeline (depth 1)    & $343.57 \pm 34.09$ & 283.95--369.24 & pipe/s \\
+Pipeline (depth 2)    & $230.44 \pm 42.40$ & 155.95--261.24 & pipe/s \\
+Pipeline (depth 4)    & $120.48 \pm 8.12$  & 109.19--127.21 & pipe/s \\
+Pipeline (depth 8)    & $58.44 \pm 3.64$   & 54.97--62.49   & pipe/s \\
+\hline
+Startup Latency (20x) & $10.43 \pm 7.20$   & 3.71--27.85    & ms \\
+\hline
+\end{tabular}
+\end{table}
 
 \subsection{Command Throughput}
+Fig.~\ref{fig:throughput} plots mean command throughput (with $\pm 1\sigma$ error bars)
+across batch sizes $N \in \{100, 500, 1000\}$ executing \texttt{true} in batch mode.
+
 \begin{figure}[h]
 \centering
-\fbox{\begin{minipage}{0.85\linewidth}
-\centering
-\vspace{3.2cm}
-\textit{[plot pending: benchmarks/trials/throughput\_*.csv]}
-\vspace{3.2cm}
-\end{minipage}}
-\caption{Command throughput (y: commands/second) vs. batch size
-$N \in \{100, 500, 1000\}$ (x: number of commands). Baseline, no
-concurrency limit.}
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\linewidth,
+    height=4.8cm,
+    xlabel={Batch size $N$ (number of commands)},
+    ylabel={Throughput (commands/sec)},
+    xtick={100,500,1000},
+    ymin=0, ymax=500,
+    ymajorgrids=true,
+    grid style=dashed,
+]
+\addplot+[
+    mark=*,
+    thick,
+    error bars/.cd,
+    y dir=both, y explicit
+] coordinates {
+    (100, 342.81) +- (0, 65.28)
+    (500, 387.11) +- (0, 25.95)
+    (1000, 405.97) +- (0, 13.76)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Command throughput (mean $\pm$ SD over 5 trials) vs.\ batch size $N$.}
 \label{fig:throughput}
 \end{figure}
 
 \subsection{Pipeline Throughput}
+Fig.~\ref{fig:pipeline} shows pipeline throughput as the number of stages increases
+from 1 to 8 (\texttt{cat} stages), isolating the per-stage \texttt{fork}/\texttt{exec}/\texttt{pipe} cost.
+
 \begin{figure}[h]
 \centering
-\fbox{\begin{minipage}{0.85\linewidth}
-\centering
-\vspace{3.2cm}
-\textit{[plot pending: benchmarks/trials/pipeline\_*.csv]}
-\vspace{3.2cm}
-\end{minipage}}
-\caption{Pipeline throughput (y: pipelines/second) vs. pipeline depth
-(x: 1, 2, 4, 8 stages). Shows the per-stage fork/exec/pipe overhead.}
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\linewidth,
+    height=4.8cm,
+    xlabel={Pipeline depth (number of stages)},
+    ylabel={Throughput (pipelines/sec)},
+    xtick={1,2,4,8},
+    ymin=0, ymax=420,
+    ymajorgrids=true,
+    grid style=dashed,
+]
+\addplot+[
+    mark=square*,
+    thick,
+    error bars/.cd,
+    y dir=both, y explicit
+] coordinates {
+    (1, 343.57) +- (0, 34.09)
+    (2, 230.44) +- (0, 42.40)
+    (4, 120.48) +- (0, 8.12)
+    (8, 58.44) +- (0, 3.64)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Pipeline throughput (mean $\pm$ SD over 5 trials) vs.\ pipeline depth.}
 \label{fig:pipeline}
 \end{figure}
 
 \subsection{Startup Latency}
+Fig.~\ref{fig:startup} plots individual wall-clock startup times across 20 consecutive
+cold launches of \texttt{./schedlab}, alongside the overall mean (10.43\,ms).
+
 \begin{figure}[h]
 \centering
-\fbox{\begin{minipage}{0.85\linewidth}
-\centering
-\vspace{3.2cm}
-\textit{[plot pending: benchmarks/trials/startup\_*.csv]}
-\vspace{3.2cm}
-\end{minipage}}
-\caption{Startup latency (y: wall-clock time, ms) over 20 consecutive
-launches (x: trial number), with mean and standard deviation.}
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\linewidth,
+    height=4.8cm,
+    xlabel={Trial number},
+    ylabel={Startup latency (ms)},
+    xmin=1, xmax=20,
+    ymin=0, ymax=32,
+    ymajorgrids=true,
+    grid style=dashed,
+    legend pos=north west,
+]
+\addplot+[mark=*, thick] coordinates {
+    (1,6.567) (2,3.710) (3,7.962) (4,6.774) (5,4.651)
+    (6,4.127) (7,8.163) (8,27.854) (9,17.732) (10,4.031)
+    (11,4.780) (12,6.648) (13,15.631) (14,7.218) (15,8.130)
+    (16,19.052) (17,11.305) (18,25.032) (19,14.677) (20,4.644)
+};
+\addlegendentry{Per-trial latency}
+\addplot[red, dashed, thick, domain=1:20] {10.43};
+\addlegendentry{Mean (10.43 ms)}
+\end{axis}
+\end{tikzpicture}
+\caption{Cold-start latency across 20 consecutive launches of \texttt{./schedlab}.}
 \label{fig:startup}
 \end{figure}
 
-\subsection{Interpretation (to complete once real data lands)}
-\textit{[Once \texttt{benchmarks/run\_all.sh} has produced real numbers:
-summarize the shape of each curve -- is command throughput roughly
-constant across batch sizes, or does it degrade? Does each pipeline
-stage add a roughly fixed overhead? Is startup latency stable or
-noisy? These baseline numbers are the ones Sprint 4's Adaptive-policy
-results will be compared against, so note anything here that could
-make that comparison harder, e.g. high variance at a particular batch
-size.]}
+\subsection{Interpretation}
+Three patterns stand out from the baseline measurements:
+\begin{itemize}
+\item \textbf{Amortization of startup cost:} Command throughput rises from
+$342.81 \pm 65.28$\,cmd/s at $N=100$ to $405.97 \pm 13.76$\,cmd/s at $N=1000$,
+while variance drops sharply (from 19\% to 3.4\% relative SD). Short batches are
+sensitive to fixed process startup and VM scheduling jitter, whereas larger batches
+amortize that overhead and reveal a steady-state fork/exec rate of roughly 400\,cmd/s
+($\approx 2.5$\,ms per external command).
+\item \textbf{Linear per-stage pipeline overhead:} Doubling pipeline depth roughly
+halves throughput—dropping from 343.57\,pipe/s at depth~1 to 230.44 (depth~2),
+120.48 (depth~4), and 58.44\,pipe/s (depth~8). This confirms that each additional
+stage adds a nearly constant \texttt{fork}/\texttt{exec}/\texttt{pipe} cost
+($\approx 2.0$\,ms per stage) with no unexpected lock or file-descriptor bottlenecks
+in the base shell.
+\item \textbf{Noisy cold-start latency:} Startup latency averages $10.43 \pm 7.20$\,ms
+(median 7.59\,ms), with occasional spikes up to 27.85\,ms (trials 8 and 18). Because
+the VM has only 2 vCPUs, host hypervisor preemption introduces noticeable tail noise
+on millisecond-scale measurements. In Sprint~4, our foreground latency evaluations
+under background load will therefore report both mean and tail percentiles (p95/p99)
+across sufficient trials to separate scheduling gains from VM jitter.
+\end{itemize}
