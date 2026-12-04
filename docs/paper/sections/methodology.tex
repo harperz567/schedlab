@@ -9,9 +9,9 @@ command.
 \subsection{Independent and Dependent Variables}
 The independent variables we control are (1) the number of commands or
 pipeline stages issued to the shell in a batch and (2) the depth of a
-pipeline (number of stages separated by \texttt{|}). The dependent
-variables we measure are foreground command latency, background
-throughput, and startup latency, each defined in
+pipeline (number of stages separated by \texttt{|}). The dependent 
+variables we measure are command throughput, pipeline throughput, 
+and startup latency, each defined in
 Table~\ref{tab:metrics}.
 
 \begin{table}[h]
@@ -30,12 +30,10 @@ Startup latency & Wall-clock time from process launch to shell exit on a trivial
 \end{table}
 
 \subsection{Procedure}
-For each configuration we run 5 trials and report the mean and
-standard deviation rather than a single sample, to absorb normal
-scheduling noise from the host OS. All trials for a given metric are
-run back to back, on the same VM, with no other user processes
-running, so that the only thing that changes between trials is the
-configuration under test, not the environment.
+For each command and pipeline configuration we run 5 trials,
+and for startup latency we run 20 trials. We report the mean
+and standard deviation rather than a single sample, to absorb
+normal scheduling noise from the host OS.
 
 \begin{itemize}
 \item \textbf{Command throughput:} a batch file of $N \in
@@ -52,11 +50,13 @@ is one sample.
 \end{itemize}
 
 \subsection{Environment}
-All numbers reported in Section~\ref{sec:prelim-results} were collected
-on: \textit{[fill in: course VM spec -- CPU model, core count, RAM, and
-\texttt{uname -a} output. The benchmark rig writes this automatically
-to \texttt{benchmarks/trials/env.txt} on every run -- paste its
-contents here.]}
+All benchmark results were collected on the CS5600 virtual
+machine running Ubuntu Linux with kernel version
+7.0.0-42-generic and x86-64 architecture. The virtual machine
+has two logical CPUs, an Intel Core i3-1000NG4 processor with
+a reported base frequency of 1.10 GHz, and 3.8 GiB of RAM.
+The testing environment, timestamp, and Git commit are recorded
+in \texttt{benchmarks/trials/env.txt} for reproducibility.
 
 \subsection{Raw Data}
 Every trial's raw timing output is preserved under
