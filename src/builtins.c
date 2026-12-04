@@ -5,12 +5,7 @@
 #include <errno.h>
 #include "builtins.h"
 
-/*
- * TODO: implement exit, cd, pwd, and stubs for
- * setconcurrency and setlatency.
- * For now, nothing is treated as a built-in.
-*/
-
+/* handle built-in shell commands */
 
 int run_builtin(char **argv)
 {
@@ -23,6 +18,11 @@ int run_builtin(char **argv)
 
     if (strcmp(argv[0], "cd") == 0) {
         const char *path = argv[1];
+
+        if (argv[1] != NULL && argv[2] != NULL) {
+            fprintf(stderr, "schedlab: cd: too many arguments\n");
+            return 1;
+        }
 
         if (path == NULL)
             path = getenv("HOME");
