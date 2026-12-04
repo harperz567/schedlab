@@ -39,6 +39,6 @@ For Sprint 3, I took the lead on setting up the IEEE LaTeX template, organizing 
 The AI also struggled with my WSL setup, giving me Git and SSH commands that didn't work because of my VM's network, which I had to troubleshoot and fix on my own. Overall, I drove the whole process of putting the paper together; the AI was just a helpful tool to save time on formatting and LaTeX syntax.
 
 ### Isobella Gordon
-I used AI this sprint to help me edit some of the sections and pinpoint issues. It was particullarly helpful when it came to navigating ressolving conflicts between files my teammates and I had both editted. Everything I used AI for I made sure to check with tests before moving forward. I also hit a permissions issue at one point that AI helped me to fix because I wasn't sure how to ressolve it otherwise.
+I used AI this sprint to help me edit some of the sections and pinpoint issues. It was particullarly helpful when it came to navigating ressolving conflicts between files my teammates and I had both editted. Everything I used AI for I made sure to check with tests before moving forward. I also hit a permissions issue at one point that AI helped me to fix because I wasn't sure how to ressolve it otherwise. It also helped me with parts of the README.
 
 AI deffinitely hit some issues specifcally with syntax for some reason, but a lot of these were minor overlooks I was able to fix relatively quickly. Overall I think it sped up the process particularly when working in my Virtual Box because it started getting glitchy at one point.
