@@ -5,7 +5,14 @@
 void adaptive_set_target(double ms);
 double adaptive_get_target(void);
 
-/* Report one foreground command's latency; AIMD may change the limit N. */
+/* Called when the Adaptive policy is selected: sets the upper bound
+ * and a starting limit. */
+void adaptive_start(void);
+
+/* Upper bound on N used by the Adaptive policy. */
+int adaptive_get_max(void);
+
+/* Report one foreground command's latency; AIMD updates the limit N. */
 void adaptive_report(double latency_ms);
 
 #endif

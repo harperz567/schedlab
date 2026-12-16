@@ -97,6 +97,8 @@ int run_builtin(char **argv)
             fprintf(stderr, "schedlab: setpolicy: expected fifo, sjf, priority, or adaptive\n");
         } else {
             policy_set(p);
+            if (p == POLICY_ADAPTIVE)
+                adaptive_start();
             printf("policy set to %s\n", policy_name(p));
         }
         return 1;
