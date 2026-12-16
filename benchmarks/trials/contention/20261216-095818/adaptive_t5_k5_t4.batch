@@ -1,0 +1,42 @@
+setconcurrency 0
+setlatency 5
+setpolicy adaptive
+/home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+wait
+/home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+wait

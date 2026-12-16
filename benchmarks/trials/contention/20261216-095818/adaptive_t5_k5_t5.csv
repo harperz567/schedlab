@@ -1,0 +1,38 @@
+type,id,policy,limit,t_submit,t_start,t_end,wait_s,run_s,turnaround_s,latency_ms,status,cmd
+job,2,adaptive,4,0.000541,0.000644,0.578069,0.000103,0.577425,0.577528,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,1,adaptive,5,0.000198,0.000498,1.647292,0.000301,1.646793,1.647094,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+fg,,adaptive,5,,,1.658407,,,,10.244,,
+fg,,adaptive,2,,,1.666432,,,,7.955,,
+fg,,adaptive,1,,,1.672427,,,,5.932,,
+fg,,adaptive,1,,,1.681432,,,,8.968,,
+fg,,adaptive,1,,,1.687372,,,,5.906,,
+fg,,adaptive,1,,,1.694374,,,,6.968,,
+fg,,adaptive,1,,,1.698372,,,,3.968,,
+fg,,adaptive,2,,,1.702426,,,,4.035,,
+fg,,adaptive,3,,,1.703852,,,,1.403,,
+fg,,adaptive,4,,,1.708374,,,,4.507,,
+fg,,adaptive,5,,,1.709975,,,,1.580,,
+fg,,adaptive,6,,,1.713364,,,,3.369,,
+fg,,adaptive,7,,,1.714593,,,,1.212,,
+fg,,adaptive,8,,,1.718360,,,,3.752,,
+fg,,adaptive,8,,,1.719600,,,,1.227,,
+fg,,adaptive,8,,,1.724382,,,,4.766,,
+fg,,adaptive,8,,,1.725921,,,,1.508,,
+fg,,adaptive,8,,,1.729358,,,,3.423,,
+fg,,adaptive,8,,,1.731363,,,,1.991,,
+fg,,adaptive,8,,,1.734433,,,,3.056,,
+fg,,adaptive,8,,,1.737522,,,,3.076,,
+fg,,adaptive,8,,,1.740371,,,,2.835,,
+fg,,adaptive,8,,,1.743457,,,,3.072,,
+fg,,adaptive,8,,,1.745362,,,,1.892,,
+fg,,adaptive,8,,,1.749380,,,,4.005,,
+fg,,adaptive,8,,,1.752551,,,,3.151,,
+fg,,adaptive,8,,,1.754364,,,,1.799,,
+fg,,adaptive,8,,,1.757981,,,,3.599,,
+fg,,adaptive,8,,,1.760368,,,,2.356,,
+fg,,adaptive,8,,,1.763449,,,,3.065,,
+job,6,adaptive,8,1.648000,1.648060,2.405499,0.000060,0.757439,0.757499,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,4,adaptive,8,1.647506,1.647608,2.413992,0.000103,0.766384,0.766487,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,3,adaptive,8,1.647351,1.647467,3.507505,0.000116,1.860038,1.860154,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,5,adaptive,8,1.647638,1.647968,3.530190,0.000330,1.882222,1.882552,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,7,adaptive,8,1.648088,1.648141,3.634959,0.000053,1.986818,1.986871,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"

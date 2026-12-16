@@ -1,0 +1,53 @@
+type,id,policy,limit,t_submit,t_start,t_end,wait_s,run_s,turnaround_s,latency_ms,status,cmd
+job,2,fifo,4,0.001066,0.001338,0.590533,0.000273,0.589194,0.589467,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,1,fifo,4,0.000356,0.000952,1.659647,0.000595,1.658695,1.659290,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+fg,,fifo,4,,,1.668961,,,,8.276,,
+fg,,fifo,4,,,1.672640,,,,3.658,,
+fg,,fifo,4,,,1.676637,,,,3.977,,
+fg,,fifo,4,,,1.680639,,,,3.988,,
+fg,,fifo,4,,,1.684639,,,,3.986,,
+fg,,fifo,4,,,1.685927,,,,1.275,,
+fg,,fifo,4,,,1.687109,,,,1.168,,
+fg,,fifo,4,,,1.690639,,,,3.516,,
+fg,,fifo,4,,,1.691795,,,,1.142,,
+fg,,fifo,4,,,1.695638,,,,3.829,,
+fg,,fifo,4,,,1.699646,,,,3.994,,
+fg,,fifo,4,,,1.700812,,,,1.152,,
+fg,,fifo,4,,,1.704633,,,,3.808,,
+fg,,fifo,4,,,1.705840,,,,1.191,,
+fg,,fifo,4,,,1.709635,,,,3.775,,
+fg,,fifo,4,,,1.710810,,,,1.161,,
+fg,,fifo,4,,,1.714647,,,,3.824,,
+fg,,fifo,4,,,1.715833,,,,1.171,,
+fg,,fifo,4,,,1.717012,,,,1.162,,
+fg,,fifo,4,,,1.720634,,,,3.608,,
+fg,,fifo,4,,,1.724631,,,,3.982,,
+fg,,fifo,4,,,1.725909,,,,1.264,,
+fg,,fifo,4,,,1.727082,,,,1.158,,
+fg,,fifo,4,,,1.730634,,,,3.539,,
+fg,,fifo,4,,,1.734635,,,,3.987,,
+fg,,fifo,4,,,1.735912,,,,1.261,,
+fg,,fifo,4,,,1.739619,,,,3.690,,
+fg,,fifo,4,,,1.740762,,,,1.129,,
+fg,,fifo,4,,,1.744634,,,,3.860,,
+fg,,fifo,4,,,1.745772,,,,1.124,,
+job,4,fifo,4,1.659986,1.660120,2.261215,0.000134,0.601096,0.601230,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,6,fifo,4,1.660346,1.660450,2.297971,0.000104,0.637521,0.637625,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,8,fifo,4,1.660505,2.298073,3.025445,0.637568,0.727372,1.364940,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,3,fifo,4,1.659720,1.659927,3.645647,0.000207,1.985720,1.985928,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,5,fifo,4,1.660164,1.660290,3.651274,0.000126,1.990984,1.991110,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,10,fifo,4,1.660522,3.645803,4.242345,1.985280,0.596542,2.581823,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,7,fifo,4,1.660498,2.261318,4.266680,0.600820,2.005362,2.606182,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,12,fifo,4,1.660537,4.242541,4.841787,2.582004,0.599246,3.181250,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,9,fifo,4,1.660514,3.026131,4.883981,1.365617,1.857850,3.223467,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,11,fifo,4,1.660531,3.651466,5.429540,1.990935,1.778074,3.769009,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,14,fifo,4,1.660555,4.841888,5.456085,3.181334,0.614197,3.795530,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,16,fifo,4,1.660620,5.429715,6.040738,3.769094,0.611023,4.380118,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,13,fifo,4,1.660548,4.266801,6.091278,2.606253,1.824477,4.430730,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,18,fifo,4,1.660645,6.040894,6.629673,4.380249,0.588779,4.969028,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,15,fifo,4,1.660610,4.884099,6.690629,3.223489,1.806530,5.030019,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,20,fifo,4,1.660666,6.629762,7.216374,4.969095,0.586612,5.555708,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,17,fifo,4,1.660627,5.456198,7.261629,3.795571,1.805431,5.601002,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,22,fifo,4,1.660684,7.216494,7.790068,5.555810,0.573574,6.129384,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 200000000"
+job,19,fifo,4,1.660651,6.091356,7.858552,4.430705,1.767197,6.197902,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"
+job,21,fifo,4,1.660673,6.690756,8.374433,5.030084,1.683677,6.713760,,0,"/home/xyzh/schedlab/benchmarks/cpu_burn 600000000"

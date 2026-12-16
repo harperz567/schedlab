@@ -1,4 +1,4 @@
 # Build output
 schedlab
 src/*.o
-*.o
+*.obenchmarks/cpu_burn
