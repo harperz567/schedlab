@@ -7,6 +7,7 @@
 #include <sys/wait.h>
 #include "exec.h"
 #include "redirect.h"
+#include "sched.h"
 
 /* In the child: replace this process with the command, or exit 127 */
 static void exec_or_die(simple_cmd_t *cmd)
@@ -21,7 +22,7 @@ static void exec_or_die(simple_cmd_t *cmd)
     _exit(127);
 }
 
-/* Wait for one child, retrying if interrupted. Returns its status code. */
+/* Wait for one foreground child. Returns its status code. */
 static int wait_child(pid_t pid)
 {
     int status;
@@ -30,6 +31,8 @@ static int wait_child(pid_t pid)
             perror("schedlab: waitpid");
             return -1;
         }
+        /* SIGCHLD from a background job: reap it and fill the free slot */
+        sched_poll();
     }
     if (WIFEXITED(status))
         return WEXITSTATUS(status);
@@ -38,16 +41,9 @@ static int wait_child(pid_t pid)
     return -1;
 }
 
-int run_pipeline(pipeline_t *pl)
+int launch_pipeline(pipeline_t *pl, pid_t *pids, int new_group)
 {
-    /* Background jobs belong to the research extension (Sprint 4) */
-    if (pl->background) {
-        printf("schedlab: background jobs are not supported yet\n");
-        return -1;
-    }
-
     int n = pl->ncmds;
-    pid_t pids[MAX_CMDS];
     int started = 0;
     int prev_read = -1; /* read end of the previous pipe, or -1 */
 
@@ -71,7 +67,11 @@ int run_pipeline(pipeline_t *pl)
         }
 
         if (pid == 0) {
-            /* Child: read from the previous pipe */
+            /* Child: join the job's process group (background only) */
+            if (new_group)
+                setpgid(0, i == 0 ? 0 : pids[0]);
+
+            /* Read from the previous pipe */
             if (prev_read >= 0) {
                 if (dup2(prev_read, STDIN_FILENO) < 0) {
                     perror("schedlab: dup2");
@@ -79,7 +79,7 @@ int run_pipeline(pipeline_t *pl)
                 }
                 close(prev_read);
             }
-            /* Child: write into the next pipe */
+            /* Write into the next pipe */
             if (fds[1] >= 0) {
                 if (dup2(fds[1], STDOUT_FILENO) < 0) {
                     perror("schedlab: dup2");
@@ -94,8 +94,12 @@ int run_pipeline(pipeline_t *pl)
             exec_or_die(&pl->cmds[i]);
         }
 
-        /* Parent: keep only the read end the next command needs */
+        /* Parent: set the group too, so there is no race with the child */
         pids[started++] = pid;
+        if (new_group)
+            setpgid(pid, i == 0 ? pid : pids[0]);
+
+        /* Keep only the read end the next command needs */
         if (prev_read >= 0)
             close(prev_read);
         if (fds[1] >= 0)
@@ -106,6 +110,15 @@ int run_pipeline(pipeline_t *pl)
     /* Close a leftover read end if the loop stopped early */
     if (prev_read >= 0)
         close(prev_read);
+
+    return started;
+}
+
+int run_pipeline(pipeline_t *pl)
+{
+    pid_t pids[MAX_CMDS];
+    int n = pl->ncmds;
+    int started = launch_pipeline(pl, pids, 0);
 
     /* Reap every child we started; the last one sets the status */
     int status = -1;
