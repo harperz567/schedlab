@@ -106,6 +106,8 @@ int main(int argc, char **argv)
 
         /* Foreground command: time it for metrics and the Adaptive policy */
         fflush(stdout);
+        if (policy_get() == POLICY_ADAPTIVE)
+            adaptive_fg_start();
         double t0 = now_sec();
         run_pipeline(&pl);
         double latency_ms = (now_sec() - t0) * 1000.0;

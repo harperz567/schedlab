@@ -10,6 +10,7 @@
 #include "policy.h"
 #include "metrics.h"
 #include "exec.h"
+#include "adaptive.h"
 
 static job_t jobs[MAX_JOBS];
 static int next_id = 1;
@@ -19,6 +20,15 @@ static int nqueued = 0;
 
 /* Set by the SIGCHLD handler; read and cleared only in the main loop */
 static volatile sig_atomic_t child_flag = 0;
+
+/* Set by SIGALRM once a second while the Adaptive policy is active */
+static volatile sig_atomic_t tick_flag = 0;
+
+static void on_sigalrm(int sig)
+{
+    (void)sig;
+    tick_flag = 1;
+}
 
 static void on_sigchld(int sig)
 {
@@ -43,6 +53,11 @@ void sched_init(void)
      * with EINTR, so the main loop can start queued jobs right away. */
     sa.sa_flags = SA_NOCLDSTOP;
     sigaction(SIGCHLD, &sa, NULL);
+
+    /* SIGALRM drives Adaptive idle recovery, also without SA_RESTART */
+    sa.sa_handler = on_sigalrm;
+    sa.sa_flags = 0;
+    sigaction(SIGALRM, &sa, NULL);
 }
 
 /* argv and outfile point into src->buf; move them into dst->buf */
@@ -174,6 +189,10 @@ int sched_submit(const pipeline_t *pl, const char *cmdline)
 
 void sched_poll(void)
 {
+    if (tick_flag) {
+        tick_flag = 0;
+        adaptive_tick(); /* may raise N if the foreground has been idle */
+    }
     if (child_flag) {
         child_flag = 0; /* clear first, so a new SIGCHLD is not missed */
         reap();
@@ -186,6 +205,7 @@ void sched_wait_all(void)
     sigset_t block, old;
     sigemptyset(&block);
     sigaddset(&block, SIGCHLD);
+    sigaddset(&block, SIGALRM);
 
     while (nrunning > 0 || nqueued > 0) {
         sched_poll();
@@ -194,7 +214,7 @@ void sched_wait_all(void)
 
         /* Sleep until the next SIGCHLD without missing one */
         sigprocmask(SIG_BLOCK, &block, &old);
-        while (!child_flag)
+        while (!child_flag && !tick_flag)
             sigsuspend(&old);
         sigprocmask(SIG_SETMASK, &old, NULL);
     }
