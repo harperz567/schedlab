@@ -68,18 +68,21 @@ def standalone_time(iters, reps=3):
     return statistics.mean(times)
 
 
-def job_cmd(i):
-    """Alternate long and short jobs, starting with a long one."""
-    iters = LONG_ITERS if i % 2 == 0 else SHORT_ITERS
-    return f"{BURN} {iters} &"
+def job_cmd(i, config):
+    """Alternate long and short jobs, starting with a long one.
+    For Priority runs, long jobs get nice 10 (lower priority)."""
+    if i % 2 == 0:
+        prefix = "nice -n 10 " if config.startswith("priority") else ""
+        return f"{prefix}{BURN} {LONG_ITERS} &"
+    return f"{BURN} {SHORT_ITERS} &"
 
 
 def batch_text(config, njobs):
     lines = list(CONFIGS[config])
     # Warm-up: one long and one short job, so SJF has runtime history
-    lines += [job_cmd(0), job_cmd(1), "wait"]
+    lines += [job_cmd(0, config), job_cmd(1, config), "wait"]
     # Measured load, then foreground probes while the load runs
-    lines += [job_cmd(i) for i in range(njobs)]
+    lines += [job_cmd(i, config) for i in range(njobs)]
     lines += [PROBE_CMD] * PROBES
     lines.append("wait")
     return "\n".join(lines) + "\n"

@@ -1,0 +1,56 @@
+setpolicy priority
+setconcurrency 4
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+wait
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+nice -n 10 /home/xyzh/schedlab/benchmarks/cpu_burn 600000000 &
+/home/xyzh/schedlab/benchmarks/cpu_burn 200000000 &
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+ls /usr/bin > /dev/null
+wait
