@@ -1,6 +1,6 @@
 \section{Methodology}
 
-We evaluate the unmodified base shell as a black box, exercising it
+We evaluate the shell as a black box, exercising it
 the way a user would rather than instrumenting it internally. All
 benchmarks live in \texttt{/benchmarks} in the project repository and
 are fully scripted, so any trial can be reproduced with a single
@@ -60,23 +60,34 @@ is one sample.
 \end{itemize}
 
 \subsection{Contention Benchmark}
-We tested workloads of 5, 10, and 20 background jobs across
-five trials per configuration. Each trial began with 2
-jobs for trial, followed by alternating long and short
-CPU-intensive background jobs and 30 foreground commands.
-We compared unlimited execution with FIFO, SJF, Priority,
-and Adaptive scheduling configurations. Metrics were
-recorded in CSV files and summarized using the mean and
-standard deviation.
+\texttt{benchmarks/bench\_contention.py} runs each configuration with
+$k = 5$, 10, and 20 background jobs, 5 trials each. A trial first runs
+one long and one short job as a warm-up, so SJF has runtime history.
+It then starts $k$ CPU-bound jobs that alternate long (600 million
+loop iterations, about 1.6\,s alone) and short (200 million, about
+0.55\,s alone), and times 30 foreground \texttt{ls /usr/bin} commands
+while they run. We compared unlimited execution ($N=0$, like bash) with
+FIFO at $N = 1$, 2, 4, and 8, Adaptive with 5\,ms and 20\,ms targets,
+and SJF and Priority at $N=4$. For Priority, long jobs start with
+\texttt{nice -n 10}. The shell's CSV metrics give each job's wait,
+run, and turnaround time. Throughput is jobs per second of makespan,
+and Jain's fairness index is computed over job slowdowns (turnaround
+divided by the job's standalone time). We report the mean and
+standard deviation over trials, and call a difference significant
+when Welch's $t$-test gives $p < 0.05$. Running
+\texttt{python3 benchmarks/bench\_contention.py} repeats the default
+sweep; \texttt{--configs} selects other configurations.
 
 \subsection{Environment}
-All benchmark results were collected on the CS5600 virtual
-machine running Ubuntu Linux with kernel version
-7.0.0-42-generic and x86-64 architecture. The virtual machine
-has two logical CPUs, an Intel Core i3-1000NG4 processor with
-a reported base frequency of 1.10 GHz, and 3.8 GiB of RAM.
-The testing environment, timestamp, and Git commit are recorded
-in \texttt{benchmarks/trials/env.txt} for reproducibility.
+All results in this paper come from one CS5600 virtual machine
+running Ubuntu 24.04 with Linux kernel 7.0.0-44-generic on aarch64,
+with 4 virtual CPUs. Each results folder records the date, kernel,
+core count, and Git commit in an \texttt{env.txt} file. Our original
+Sprint~3 baseline ran on a different 2-core x86-64 VM. We keep those
+numbers in the repository for the record, but we reran the Sprint~3
+benchmarks on the 4-core VM for both the Sprint~3 release and the
+extended shell (\texttt{benchmarks/trials/s3\_rerun/}), and we compare
+only results from the same machine.
 
 \subsection{Raw Data}
 Every trial's raw timing output is preserved under

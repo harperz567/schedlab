@@ -1,0 +1,22 @@
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We built SchedLab, a UNIX shell that queues background jobs behind a
+concurrency limit $N$ and picks the next job with FIFO, SJF, Priority, or an
+Adaptive AIMD policy. On a 4-core VM with 20 CPU-bound jobs, a limit of $N=8$ cut
+mean foreground latency 3.8 times with no significant loss of throughput, and
+SJF cut waiting by 21\% and made slowdown more even. The gain was
+smaller than the tenfold reduction we proposed, and Adaptive came close to the
+best fixed limit without beating it.
+
+Our approach has clear limits. It only controls when jobs start, not how the
+kernel shares the CPU once they run. We tested one synthetic CPU-bound workload
+on one machine. We also measured latency, not the user's experience: a 14\,ms
+\texttt{ls} may already feel instant, so the benefit to real users is unproven.
+
+With another sprint, we would (1) test a workload where priority and job length
+disagree, so Priority and aging can be told apart from SJF; (2) run all
+configurations in one session with more trials, and spread the foreground
+commands across the whole run; (3) let Adaptive react to a smoothed or p95
+latency instead of single commands; and (4) try real workloads such as parallel
+builds with a small user study, to see whether the lower latency is noticeable.

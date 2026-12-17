@@ -2,10 +2,11 @@
 \label{sec:analysis}
 
 \textbf{A limit protects the foreground.} With 20 jobs, FIFO with $N=8$ cut
-mean latency from 14.2\,ms to 3.7\,ms (about 3.8 times) and p95 latency from
-22.7\,ms to 6.8\,ms, while throughput fell only about 2\%. The likely reason is
-that fewer runnable jobs compete with each foreground command for the 4 cores.
-$N=4$ and $N=8$ gave similar latency, within one standard deviation.
+mean latency from 14.2\,ms to 3.7\,ms (about 3.8 times, $p=0.002$) and p95
+latency from 22.7\,ms to 6.8\,ms, while throughput fell only about 2\%, a
+difference that is not significant ($p=0.37$). The likely reason is that fewer
+runnable jobs compete with each foreground command for the 4 cores. $N=4$ and
+$N=8$ gave the same latency within noise ($p=0.87$).
 
 \textbf{Very small limits cost too much.} $N=1$ gave low latency (1.5\,ms), but
 throughput fell by about 71\% because at most one core runs background work.
@@ -16,17 +17,49 @@ with no limit, since jobs that run together with fewer others finish sooner.
 limit to 0.74 with $N=8$ and 0.62 with $N=1$. Queued jobs wait for a slot, and a
 short job stuck behind long ones has a much larger slowdown.
 
-\textbf{Adaptive control.} Adaptive did not beat the best fixed limit. With the
-20\,ms target it reached 4.6\,ms and 2.90 jobs/s, close to but not better than
-$N=8$. Its advantage is that the user does not have to choose $N$.
+\textbf{Policy order changes who waits, not latency.} At $N=4$ with 20 jobs,
+SJF cut mean wait from 2.34\,s to 1.85\,s (21\%) and mean turnaround by 14\%
+compared with FIFO, and raised fairness from 0.67 to 0.87
+(Table~\ref{tab:policies}; all $p<0.001$). Short jobs no longer wait behind long
+ones, which is what hurts fairness under FIFO. Foreground latency did not differ
+significantly ($p=0.18$ for SJF, $p=0.97$ for Priority), so the limit $N$, not
+the order of the queue, sets how responsive the terminal is. SJF also raised
+throughput by about 8\%. A simple model of the queue
+(\texttt{benchmarks/sim\_queue.py}), with four slots and each job alone on a
+core, predicts the same pattern: 8\% more throughput and 20\% less waiting than
+FIFO. So the gain comes from the order in which jobs fill the slots, not from
+the kernel. With 10 jobs the trend was the same, and with 5 jobs almost nothing
+queued, so the three policies matched.
 
-\textbf{Against our expectations.} Throughput stayed within 20\% of the
-unlimited baseline for $N=4$, $N=8$, and Adaptive. However, the best of these
-reduced latency by less than the tenfold improvement we expected.
+\textbf{SJF and Priority behaved the same} ($p=0.75$ for wait). In our workload
+both rules pick the short jobs first: SJF because it predicts them to be short,
+and Priority because the long jobs had \texttt{nice -n 10}. Since all jobs were
+submitted at once, aging lowered every key at the same rate and never changed
+the order.
+
+\textbf{Adaptive control.} Adaptive did not beat the best fixed limit. With the
+20\,ms target it reached 4.6\,ms and 2.90 jobs/s, close to $N=8$ (latency
+$p=0.24$); with the 5\,ms target it was worse (5.8\,ms, $p=0.03$). Its advantage
+is that the user does not have to choose $N$. A likely reason it fell short is
+that it halves $N$ whenever a single foreground command exceeds the target, and
+single \texttt{ls} latencies vary a lot: p95 is about twice the mean in
+Table~\ref{tab:k20}. So $N$ drops more often than the load requires.
+
+\textbf{Our hypotheses.} Our proposal aimed to cut latency at least tenfold,
+from about 500\,ms to under 50\,ms, with throughput within 20\% of bash. On this
+4-core VM the unlimited baseline reached only 14.2\,ms, already under the
+absolute target, and the best limit cut it 3.8 times. A tenfold cut would have
+needed latency near the 1.5\,ms that only $N \le 2$ reached, at a large
+throughput cost. The Linux scheduler likely already favors short, newly woken
+tasks such as \texttt{ls}, which keeps the baseline low. Throughput stayed within
+20\% for $N=4$, $N=8$, and Adaptive, as predicted. We expected Adaptive to match
+the best fixed limit; it came close but never beat it. We expected SJF to give
+the lowest wait; it did against FIFO, but Priority tied it. Our last hypothesis,
+that Priority helps most when jobs differ in importance, remains untested,
+because importance and length were the same in our workload.
 
 \textbf{Limitations.} All runs used one VM and one synthetic CPU-bound
 workload. The 30 foreground probes run back to back, so they mostly sample the
 start of each trial. With only 5 jobs, differences of about 1\,ms are within
-noise.
-
-\textbf{SJF and Priority.} TBD: compare both with FIFO at $N=4$.
+noise. FIFO with $N=4$ and 20 jobs measured 3.8\,ms in the first session and
+2.6\,ms in the second, so we only compare policies within the same session.
