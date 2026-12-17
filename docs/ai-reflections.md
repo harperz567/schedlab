@@ -42,3 +42,25 @@ The AI also struggled with my WSL setup, giving me Git and SSH commands that did
 I used AI this sprint to help me edit some of the sections and pinpoint issues. It was particullarly helpful when it came to navigating ressolving conflicts between files my teammates and I had both editted. Everything I used AI for I made sure to check with tests before moving forward. I also hit a permissions issue at one point that AI helped me to fix because I wasn't sure how to ressolve it otherwise. It also helped me with parts of the README.
 
 AI deffinitely hit some issues specifcally with syntax for some reason, but a lot of these were minor overlooks I was able to fix relatively quickly. Overall I think it sped up the process particularly when working in my Virtual Box because it started getting glitchy at one point.
+
+## Sprint 4 (Cumulative)
+
+### Xueyan Zhang
+
+Looking back over four sprints, my use of Claude changed a lot. In Sprint 1, I used it mostly for planning and drafting, like writing group messages and turning our design into Mermaid sequence diagrams. In Sprint 2, I started using it to write code, but in very small steps. I compiled and tested every step before moving on, and that habit stayed with me for the rest of the project.
+
+In Sprints 3 and 4, I relied on it for harder systems work: the parser, pipelines, and finally the scheduler with SIGCHLD handling. This is where AI helped me understand things, not just type faster. It explained why the parent must close every pipe end, and why our signal handlers are installed without SA_RESTART. Each time, I confirmed the idea with a test, like yes | head -3 returning right away.
+
+AI also made mistakes, and catching them taught me the most. The parser it wrote treats 2> as two tokens, which I found only by reading the code. A Mermaid diagram failed because a participant named Loop clashed with a keyword. Long code blocks pasted over SSH sometimes got garbled, so I learned to paste in parts and check the result. The biggest lessons came from our experiments. I worried that a 20 ms Adaptive target was too loose for a command that takes about 2 ms, so we tested both 5 ms and 20 ms and fixed them before the final run, so we could not just pick the one that looked best. Our data also showed that N could get stuck at 1 after the user stopped typing, which led me to add idle recovery. AI could suggest fixes, but only real data showed the problems.
+
+If I did it again, I would build the benchmark and agree on one test machine much earlier. Our Sprint 3 baseline ran on a different VM, so I had to rerun it on mine. I would also read every generated function before running it, not after.
+
+My main takeaway is that AI makes the first draft cheap, but understanding still comes from testing, reading, and checking. I can explain every line I submitted because I ran and broke each piece myself.
+
+### Patrick Araujo
+
+(to be added)
+
+### Isobella Gordon
+
+(to be added)
