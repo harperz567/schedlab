@@ -59,7 +59,15 @@ My main takeaway is that AI makes the first draft cheap, but understanding still
 
 ### Patrick Araujo
 
-(to be added)
+Looking back, my use of AI went from a search helper to a working partner. In Sprint 1, I used DeepSeek and Claude while we explored topics and wrote the proposal. In Sprint 2, I used DeepSeek to understand the skeleton code and to find candidate sources. I learned quickly that vague questions got generic answers and that suggested sources could be wrong, so I opened every link before committing it. In Sprint 3, AI saved me time on the IEEE LaTeX boilerplate and on first drafts of Related Work and Methodology, but its Git and SSH commands did not work on my WSL setup, and I had to fix that myself.
+
+In Sprint 4, I used Claude much more, partly because of the deadline. It drafted the SJF and Priority policies in `policy.c`. I only trusted the code after building it and running a small batch file where a short job overtook a longer one, which showed me SJF really worked. Claude also drafted our Results and Analysis from the CSV files. The most useful part was not the writing but the checking: it found sentences in our paper that claimed things we never did, like using `runqlat` in our evaluation, and statistical tests showed which of our differences were real and which were noise.
+
+What did not work: AI makes it easy to write text that sounds right. Our professor's Sprint 3 feedback about not forcing citations hit home, because some of our Related Work had been written that way, so in Sprint 4 we removed three sources that did not support anything we built.
+
+If I did it again, I would look harder at whether each related work really affects our proposal, and I would think more about practicality versus efficiency. Our numbers improved, but I am still not sure a user would notice `ls` going from 14 ms to 4 ms, and there is probably a reason shells have not done this before.
+
+My main lesson is that AI can produce the first version of code or text quickly, but understanding comes from testing it, reading it, and questioning it. Where I leaned on AI the most, I understand the system less deeply, and that is the trade-off I would manage better next time.
 
 ### Isobella Gordon
 
