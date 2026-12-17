@@ -14,4 +14,5 @@ void metrics_fg(double latency_ms);
 
 void metrics_close(void);
 
+void metrics_stats(void);
 #endif
