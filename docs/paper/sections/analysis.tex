@@ -1,0 +1,32 @@
+\section{Analysis}
+\label{sec:analysis}
+
+\textbf{A limit protects the foreground.} With 20 jobs, FIFO with $N=8$ cut
+mean latency from 14.2\,ms to 3.7\,ms (about 3.8 times) and p95 latency from
+22.7\,ms to 6.8\,ms, while throughput fell only about 2\%. The likely reason is
+that fewer runnable jobs compete with each foreground command for the 4 cores.
+$N=4$ and $N=8$ gave similar latency, within one standard deviation.
+
+\textbf{Very small limits cost too much.} $N=1$ gave low latency (1.5\,ms), but
+throughput fell by about 71\% because at most one core runs background work.
+$N=2$ lost about 44\%. Limits of 4 or 8 also lowered mean turnaround compared
+with no limit, since jobs that run together with fewer others finish sooner.
+
+\textbf{Fairness is the price of queueing.} Fairness fell from 0.95 with no
+limit to 0.74 with $N=8$ and 0.62 with $N=1$. Queued jobs wait for a slot, and a
+short job stuck behind long ones has a much larger slowdown.
+
+\textbf{Adaptive control.} Adaptive did not beat the best fixed limit. With the
+20\,ms target it reached 4.6\,ms and 2.90 jobs/s, close to but not better than
+$N=8$. Its advantage is that the user does not have to choose $N$.
+
+\textbf{Against our expectations.} Throughput stayed within 20\% of the
+unlimited baseline for $N=4$, $N=8$, and Adaptive. However, the best of these
+reduced latency by less than the tenfold improvement we expected.
+
+\textbf{Limitations.} All runs used one VM and one synthetic CPU-bound
+workload. The 30 foreground probes run back to back, so they mostly sample the
+start of each trial. With only 5 jobs, differences of about 1\,ms are within
+noise.
+
+\textbf{SJF and Priority.} TBD: compare both with FIFO at $N=4$.

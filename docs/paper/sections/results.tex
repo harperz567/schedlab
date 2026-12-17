@@ -1,0 +1,79 @@
+\section{Results}
+\label{sec:results}\label{sec:prelim-results}
+
+All results in this section come from the 4-core aarch64 CS5600 VM
+(\texttt{Linux 7.0.0-44-generic}), with 5 trials per configuration. Each trial
+runs $k$ CPU-bound background jobs, alternating long (1.58\,s alone) and short
+(0.54\,s alone), while timing 30 foreground \texttt{ls} commands.
+
+\subsection{Foreground Latency}
+Fig.~\ref{fig:latency} shows mean foreground latency as the background load
+grows. With no limit, latency rises from 3.0\,ms at $k=5$ to 14.2\,ms at $k=20$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\linewidth, height=4.8cm,
+  xlabel={Background jobs $k$}, ylabel={Mean latency (ms)},
+  xtick={5,10,20}, ymin=0, ymajorgrids=true, grid style=dashed,
+  legend pos=north west, legend style={font=\footnotesize}]
+\addplot+[thick] coordinates {(5,2.99) (10,5.64) (20,14.15)};
+\addlegendentry{Unlimited}
+\addplot+[thick] coordinates {(5,2.72) (10,3.64) (20,3.84)};
+\addlegendentry{FIFO $N=4$}
+\addplot+[thick] coordinates {(5,4.15) (10,3.38) (20,3.71)};
+\addlegendentry{FIFO $N=8$}
+\addplot+[thick] coordinates {(5,4.05) (10,4.55) (20,4.64)};
+\addlegendentry{Adaptive 20 ms}
+\end{axis}
+\end{tikzpicture}
+\caption{Mean foreground latency vs.\ number of background jobs.}
+\label{fig:latency}
+\end{figure}
+
+\subsection{Cost of Limiting}
+Table~\ref{tab:k20} lists all metrics under the heaviest load. Fairness is
+Jain's index over job slowdowns (1 means perfectly fair).
+
+\begin{table*}[t]
+\centering
+\caption{Results with 20 background jobs (mean over 5 trials)}
+\label{tab:k20}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Config} & \textbf{Latency (ms)} & \textbf{p95 (ms)} & \textbf{Jobs/s} & \textbf{Wait (s)} & \textbf{Turnaround (s)} & \textbf{Fairness} \\
+\hline
+Unlimited & $14.2 \pm 3.5$ & 22.7 & 3.11 & 0.00 & 4.69 & 0.95 \\
+FIFO, $N=1$ & $1.5 \pm 0.3$ & 2.4 & 0.91 & 10.73 & 11.83 & 0.62 \\
+FIFO, $N=2$ & $1.5 \pm 0.3$ & 2.1 & 1.74 & 5.17 & 6.32 & 0.63 \\
+FIFO, $N=4$ & $3.8 \pm 1.3$ & 6.1 & 2.89 & 2.54 & 3.81 & 0.66 \\
+FIFO, $N=8$ & $3.7 \pm 1.1$ & 6.8 & 3.04 & 1.76 & 4.11 & 0.74 \\
+Adaptive, 5\,ms & $5.8 \pm 1.2$ & 10.9 & 2.79 & 2.42 & 4.20 & 0.71 \\
+Adaptive, 20\,ms & $4.6 \pm 1.2$ & 8.8 & 2.90 & 1.76 & 4.21 & 0.73 \\
+SJF, $N=4$ & TBD & TBD & TBD & TBD & TBD & TBD \\
+Priority, $N=4$ & TBD & TBD & TBD & TBD & TBD & TBD \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Scheduler Overhead}
+Table~\ref{tab:overhead} reruns the Sprint~3 benchmarks, without background
+load, on the Sprint~3 release and on the build with the scheduler. The
+differences are 7\% or less and go in both directions, so we see no clear
+overhead.
+
+\begin{table}[h]
+\centering
+\caption{Overhead check (mean values)}
+\label{tab:overhead}
+\begin{tabular}{lcc}
+\hline
+\textbf{Benchmark} & \textbf{Sprint 3} & \textbf{Extended} \\
+\hline
+Command throughput, 1000 (cmd/s) & 3421 & 3326 \\
+Pipeline, depth 1 (pipe/s) & 2368 & 2536 \\
+Pipeline, depth 8 (pipe/s) & 908 & 871 \\
+Startup latency (ms) & 0.43 & 0.42 \\
+\hline
+\end{tabular}
+\end{table}
