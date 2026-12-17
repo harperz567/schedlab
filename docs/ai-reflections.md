@@ -63,4 +63,10 @@ My main takeaway is that AI makes the first draft cheap, but understanding still
 
 ### Isobella Gordon
 
-(to be added)
+Looking back on earlier sprints I notice I used AI a lot less in earlier sprints. I think this was primarily because I was uncomfortable with determining it’s most effective use and was concerned it would destroy my and my teammates code. I started to use it more frequently as I got more comfortable with it and it actually helped me to save a lot of time by the point of sprint 4. I think my initial and continued skepticism was actually a good thing because while it prevented me from fully utilizing it throughout the project- it also kept me on top of the work and making sure I understood each thing it helped me with and that it all made sense. There were a couple times throughout that AI fully disregarded the task at hand so having the awareness to set it back on track in these moments was incredibly important. 
+
+In sprint 2, AI was primarily used for cleaning code, in sprint 3 I mostly used it for combining code conflict help and permissions, and most recently in 4 I also used it for help structuring, organizing and editing code. I also worked with plenty of tools throughout the project including Claude, Spellcast, and ChatGPT.
+
+In sprint 4 AI was pretty useful, one of my tasks in builtins.c involved updating stats to make sure it read the metrics csv and printed a summary, which I spent a good chunk of time considering my approach to based on the overall code structure. AI suggested I keep that part clean and straightforward so it would look inline with the rest of the code and instead build out the actual work in the metrics_stats() function in metrics.c. Which greatly improved readability while also maintaining the structure of our code.
+
+All in all I think AI can deffinitly be useful in cutting down on time as long as it's used properly, not relied on heavily, fully understood, and checked regularly.
