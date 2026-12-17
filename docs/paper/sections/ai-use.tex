@@ -1,13 +1,26 @@
 \subsection{Use of AI Tools}
 \label{sec:ai-use}
 
-Team members used AI assistants, including Claude and DeepSeek, to plan work,
-explain concepts, debug, and draft code and text. The SJF and Priority policies
-in \texttt{src/policy.c} were drafted with Claude. The author then compiled
-them, tested them with small batch files, and reviewed the code. The Results and
-Analysis sections were also drafted with Claude from our CSV files, and the
-numbers were checked against the data. Earlier parts of the shell and paper were
-written with similar help. Each member's reflection on this use, sprint by
-sprint, is in the project repository~\cite{schedlab2026repo}. AI did not produce
-any measurement: every number in this paper comes from running our benchmarks on
-the virtual machine.
+Team members used AI assistants, including Claude and DeepSeek, throughout the
+project. Our reflection logs, kept sprint by sprint in the project
+repository~\cite{schedlab2026repo}, show what worked and what did not.
+
+\textbf{What worked.} AI helped most in small steps that we could test at once:
+drafting the shell skeleton, explaining why a parent must close its copy of each
+pipe end, writing LaTeX boilerplate, and resolving merge conflicts. In Sprint~4,
+the SJF and Priority policies in \texttt{src/policy.c} and the Results and
+Analysis sections were drafted with Claude. The author compiled the policies,
+tested them with small batch files, and checked the numbers in the paper against
+our CSV files.
+
+\textbf{What did not.} Long code blocks came back garbled or incomplete, and
+generated code missed edge cases: our first parser failed on \texttt{2>}, and
+built-ins did not work inside pipelines. Some suggested commands did not fit our
+environment. Vague questions got generic answers, and some suggested sources
+contained errors, so we opened every source ourselves.
+
+\textbf{What we learned.} AI speeds up routine work, but it does not replace
+testing or reading the code. We kept each step small and ran it before moving
+on, so that we can explain what we submit. AI did not produce any measurement:
+every number in this paper comes from running our benchmarks on the virtual
+machine.
