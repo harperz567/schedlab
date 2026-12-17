@@ -128,8 +128,7 @@ int run_builtin(char **argv)
     }
 
     if (strcmp(argv[0], "stats") == 0) {
-        /* TODO (Isobella): read the metrics CSV and print a summary */
-        printf("stats not implemented yet\n");
+        metrics_stats();
         return 1;
     }
 
