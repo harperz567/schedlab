@@ -1,9 +1,13 @@
 # SchedLab Benchmarks
 
 External, black-box measurements of the **unmodified** (baseline) shell.
-These are the control-group numbers Sprint 4 will compare the scheduled
-(Adaptive/SJF/Priority) shell against, so re-run them again, unchanged,
-once the extension exists.
+These are the control-group numbers Sprint 4 compares the scheduled
+(Adaptive/SJF/Priority) shell against. These benchmarks were rerun
+unchanged on both the base and extended shells in Sprint 4.
+
+An additional contention benchmark was introduced in Sprint 4 to
+measure foreground latency and background job throughput under
+different scheduling policies.
 
 Everything here drives `./schedlab` through its normal batch-mode
 interface (`./schedlab somefile.txt`) and times it from the outside with
@@ -60,6 +64,60 @@ You can also run one benchmark at a time:
 ## Known limitation
 These scripts assume `./schedlab somefile.txt` runs the file's
 commands sequentially with no prompt and then exits (the batch mode
-described in the team chat). If batch mode's exact flag or invocation
-changes, update `SCHEDLAB` and the `run_batch()` helper at the top of
+
+
+## Sprint 4: Contention Benchmark
+
+The contention benchmark measures shell performance while
+CPU-intensive background jobs are running. It compares unlimited
+background execution against FIFO, SJF, Priority, and Adaptive
+scheduling policies.
+
+### Running the benchmark
+
+From the root of the repository:
+
+    python3 benchmarks/bench_contention.py
+
+To compare FIFO, SJF, and Priority with a concurrency limit of 4:
+
+    python3 benchmarks/bench_contention.py --configs fifo_n4 sjf_n4 priority_n4
+
+Each configuration is tested with 5, 10, and 20 background
+jobs across 5 trials. 2 jobs are run before each trial's measured workload, 
+as a warm up followed by the background workload and 30 foreground commands.
+
+### Metrics collected
+
+- Mean foreground latency (ms)
+- 95th percentile foreground latency (ms)
+- Background job throughput (jobs/sec)
+- Job wait time (s)
+- Job turnaround time (s)
+- Makespan (s)
+- Jain's fairness index
+- Total wall-clock time (s)
+
+### CSV logging and stats command
+
+Metrics logging can be enabled by setting the SCHEDLAB_METRICS
+environment variable:
+
+    SCHEDLAB_METRICS=metrics.csv ./schedlab
+
+The stats command reads the CSV file and displays the number
+of completed background jobs, average wait time, runtime,
+turnaround time, and average foreground command latency.
+
+### Experimental results
+
+Raw contention benchmark data, trial summaries, and environment
+information are stored in benchmarks/trials/contention/.
+
+The original Sprint 3 benchmarks were also rerun on both the
+base and extended shells in the same environment to measure
+the overhead introduced by the scheduling extension. These
+results are stored in benchmarks/trials/s3_rerun/.
+If batch mode's exact flag or invocation changes, update 
+`SCHEDLAB` and the `run_batch()` helper at the top of
 each script — that is the only place the invocation is hardcoded.
