@@ -62,7 +62,7 @@ sequenceDiagram
     participant Child as Child Process
     participant Kernel as OS Kernel
     participant Handler as SIGCHLD Handler
-    participant Loop as Main Loop
+    participant Main as Main Loop
     participant Sched as Scheduler
     participant Policy
     participant Metrics as Metrics Logger (CSV)
@@ -71,9 +71,9 @@ sequenceDiagram
     Kernel->>Handler: deliver SIGCHLD
     Handler->>Handler: child_flag = 1
     Note over Handler: only sets a flag (async-signal-safe)
-    Kernel-->>Loop: blocked getline, waitpid, or sigsuspend returns with EINTR
-    Note over Kernel,Loop: handlers are installed without SA_RESTART
-    Loop->>Sched: sched_poll()
+    Kernel-->>Main: blocked getline, waitpid, or sigsuspend returns with EINTR
+    Note over Kernel,Main: handlers are installed without SA_RESTART
+    Main->>Sched: sched_poll()
     Sched->>Sched: clear child_flag
     loop each running job and each of its stages
         Sched->>Kernel: waitpid(pid, WNOHANG)
@@ -97,24 +97,24 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor User
-    participant Loop as Main Loop
+    participant Main as Main Loop
     participant Kernel as OS Kernel
     participant AIMD as Adaptive Controller
     participant Sched as Scheduler
     participant Metrics as Metrics Logger
 
-    User->>Loop: setpolicy adaptive
-    Loop->>AIMD: adaptive_start()
+    User->>Main: setpolicy adaptive
+    Main->>AIMD: adaptive_start()
     AIMD->>Sched: N = core count, max = 2 x core count
     AIMD->>Kernel: setitimer(1 s, repeating)
-    User->>Loop: setlatency 5
-    User->>Loop: types "ls"
-    Loop->>AIMD: adaptive_fg_start()
-    Loop->>Kernel: fork(), execvp("ls"), waitpid()
-    Kernel-->>Loop: foreground command finished
-    Loop->>Loop: latency = now - t0
-    Loop->>Metrics: log latency and current N
-    Loop->>AIMD: adaptive_report(latency)
+    User->>Main: setlatency 5
+    User->>Main: types "ls"
+    Main->>AIMD: adaptive_fg_start()
+    Main->>Kernel: fork(), execvp("ls"), waitpid()
+    Kernel-->>Main: foreground command finished
+    Main->>Main: latency = now - t0
+    Main->>Metrics: log latency and current N
+    Main->>AIMD: adaptive_report(latency)
     alt latency above target
         AIMD->>Sched: N = max(1, N / 2)
         Note over Sched: running jobs are not killed
@@ -124,8 +124,8 @@ sequenceDiagram
     end
     Note over User,Sched: later, the user stops typing
     loop every second
-        Kernel-->>Loop: SIGALRM sets tick_flag and wakes the loop
-        Loop->>AIMD: adaptive_tick()
+        Kernel-->>Main: SIGALRM sets tick_flag and wakes the loop
+        Main->>AIMD: adaptive_tick()
         opt no foreground command for 1 s and N below max
             AIMD->>Sched: N = N + 1 (idle recovery)
             Sched->>Sched: dispatch queued jobs
